@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>万花尺画板 - 单元测试</title>
+  <style>
+    body {
+      font-family: monospace;
+      padding: 20px;
+      background: #1e1e1e;
+      color: #d4d4d4;
+    }
+    h1 { color: #4ECDC4; }
+    .test-result {
+      padding: 4px 8px;
+      margin: 2px 0;
+      border-radius: 4px;
+    }
+    .pass { background: rgba(0, 184, 148, 0.2); color: #00B894; }
+    .fail { background: rgba(255, 107, 107, 0.2); color: #FF6B6B; }
+    .summary {
+      margin-top: 20px;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 18px;
+      font-weight: bold;
+    }
+    .summary.all-pass { background: rgba(0, 184, 148, 0.2); color: #00B894; }
+    .summary.has-fail { background: rgba(255, 107, 107, 0.2); color: #FF6B6B; }
+  </style>
+</head>
+<body>
+  <h1>万花尺画板 - 单元测试</h1>
+  <div id="results"></div>
+  <div id="summary" class="summary"></div>
+
+  <!-- 被测模块 -->
+  <script src="../js/shapes.js"></script>
+  <script src="../js/gear.js"></script>
+  <script src="../js/layers.js"></script>
+
+  <!-- 测试文件 -->
+  <script src="test-shapes.js"></script>
+  <script src="test-gear.js"></script>
+  <script src="test-layers.js"></script>
+
+  <script>
+    // 简单断言工具
+    function createAssert() {
+      return {
+        approxEqual: function(a, b, eps, msg) {
+          if (Math.abs(a - b) > eps) {
+            throw new Error((msg || 'approxEqual failed') + ': ' + a + ' != ' + b);
+          }
+        },
+        equal: function(a, b, msg) {
+          if (a !== b) {
+            throw new Error((msg || 'equal failed') + ': ' + a + ' !== ' + b);
+          }
+        },
+        true: function(v, msg) {
+          if (!v) throw new Error(msg || 'expected true');
+        },
+        false: function(v, msg) {
+          if (v) throw new Error(msg || 'expected false');
+        },
+        notEqual: function(a, b, msg) {
+          if (a === b) throw new Error(msg || 'expected not equal');
+        },
+        throws: function(fn, msg) {
+          try {
+            fn();
+            throw new Error(msg || 'expected throw');
+          } catch(e) {
+            if (e.message === msg || e.message === 'expected throw') throw e;
+          }
+        }
+      };
+    }
+
+    // 运行所有测试
+    function runTests() {
+      const results = document.getElementById('results');
+      const summary = document.getElementById('summary');
+      let passed = 0, failed = 0;
+
+      const testSuites = [
+        { name: '形状引擎', tests: window.testShapes },
+        { name: '齿轮引擎', tests: window.testGear },
+        { name: '图层管理', tests: window.testLayers }
+      ];
+
+      for (const suite of testSuites) {
+        const suiteTitle = document.createElement('h2');
+        suiteTitle.textContent = '📋 ' + suite.name;
+        suiteTitle.style.color = '#FFE66D';
+        suiteTitle.style.marginTop = '20px';
+        results.appendChild(suiteTitle);
+
+        for (const [testName, testFn] of Object.entries(suite.tests)) {
+          const result = document.createElement('div');
+          result.className = 'test-result';
+          try {
+            testFn(createAssert());
+            result.classList.add('pass');
+            result.textContent = '✓ ' + testName;
+            passed++;
+          } catch(e) {
+            result.classList.add('fail');
+            result.textContent = '✗ ' + testName + ' — ' + e.message;
+            failed++;
+          }
+          results.appendChild(result);
+        }
+      }
+
+      summary.textContent = '总计: ' + (passed + failed) + ' | 通过: ' + passed + ' | 失败: ' + failed;
+      summary.classList.add(failed === 0 ? 'all-pass' : 'has-fail');
+    }
+
+    runTests();
+  </script>
+</body>
+</html>

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>万花尺画板 - 创意绘画工具</title>
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- 顶部工具栏 -->
+  <div class="toolbar">
+    <span class="toolbar-title">🎨 万花尺画板</span>
+    <button class="toolbar-btn" id="btnNew" title="新建">新建</button>
+    <button class="toolbar-btn" id="btnOpen" title="打开">打开</button>
+    <button class="toolbar-btn" id="btnSave" title="保存配置">保存</button>
+    <button class="toolbar-btn" id="btnExportPng" title="导出图片">导出图片</button>
+    <button class="toolbar-btn" id="btnExportGif" title="导出GIF">导出GIF</button>
+    <button class="toolbar-btn" id="btnExportVideo" title="导出视频">导出视频</button>
+    <button class="toolbar-btn" id="btnUndo" title="撤销">撤销</button>
+    <button class="toolbar-btn" id="btnRedo" title="重做">重做</button>
+  </div>
+
+  <!-- 主内容区 -->
+  <div class="main-content">
+    <!-- 左侧控制面板 -->
+    <div class="control-panel">
+      <!-- 外框形状选择 -->
+      <div class="panel-section">
+        <h3>外框形状</h3>
+        <div class="shape-grid" id="shapeGrid">
+          <button class="shape-btn active" data-shape="circle">圆形</button>
+          <button class="shape-btn" data-shape="polygon">多边形</button>
+          <button class="shape-btn" data-shape="ellipse">椭圆</button>
+          <button class="shape-btn" data-shape="star">星形</button>
+          <button class="shape-btn" data-shape="flower">花瓣</button>
+        </div>
+      </div>
+
+      <!-- 形状参数 -->
+      <div class="panel-section">
+        <h3>形状参数</h3>
+        <div id="shapeParams">
+          <!-- 动态生成 -->
+        </div>
+      </div>
+
+      <!-- 齿轮设置 -->
+      <div class="panel-section">
+        <h3>齿轮设置</h3>
+        <div class="slider-group">
+          <label>齿轮半径 <span class="slider-value" id="gearRadiusValue">60</span></label>
+          <input type="range" id="gearRadius" min="10" max="200" value="60">
+        </div>
+        <div class="slider-group">
+          <label>笔孔距离 <span class="slider-value" id="penDistanceValue">40</span></label>
+          <input type="range" id="penDistance" min="0" max="100" value="40">
+        </div>
+      </div>
+
+      <!-- 画笔颜色 -->
+      <div class="panel-section">
+        <h3>画笔颜色</h3>
+        <div class="color-palette" id="colorPalette">
+          <!-- 动态生成 -->
+        </div>
+        <input type="color" class="color-custom" id="colorCustom" value="#FF6B6B">
+        <div class="slider-group" style="margin-top: 10px;">
+          <label>画笔粗细 <span class="slider-value" id="penWidthValue">2</span></label>
+          <input type="range" id="penWidth" min="1" max="10" value="2">
+        </div>
+      </div>
+
+      <!-- 图层列表 -->
+      <div class="panel-section">
+        <h3>图层</h3>
+        <ul class="layer-list" id="layerList">
+          <!-- 动态生成 -->
+        </ul>
+        <button class="add-layer-btn" id="btnAddLayer">+ 添加图层</button>
+      </div>
+    </div>
+
+    <!-- 中央画布区 -->
+    <div class="canvas-area">
+      <div class="canvas-container">
+        <canvas id="mainCanvas" width="600" height="600"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部动画控制栏 -->
+  <div class="animation-bar">
+    <button class="anim-btn" id="btnPlay" title="播放">▶</button>
+    <button class="anim-btn secondary" id="btnStop" title="停止">⏹</button>
+    <div class="progress-container">
+      <div class="progress-bar" id="progressBar">
+        <div class="progress-fill" id="progressFill"></div>
+        <div class="progress-handle" id="progressHandle" style="left: 0%;"></div>
+      </div>
+      <span class="progress-text" id="progressText">0%</span>
+    </div>
+    <select class="speed-select" id="speedSelect">
+      <option value="0.25">0.25x</option>
+      <option value="0.5">0.5x</option>
+      <option value="1" selected>1x</option>
+      <option value="2">2x</option>
+      <option value="4">4x</option>
+    </select>
+  </div>
+
+  <!-- 确认对话框 -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <h2 id="modalTitle">确认</h2>
+      <p id="modalMessage">确定要执行此操作吗？</p>
+      <button class="modal-btn confirm" id="modalConfirm">确定</button>
+      <button class="modal-btn cancel" id="modalCancel">取消</button>
+    </div>
+  </div>
+
+  <!-- Toast 提示 -->
+  <div class="toast" id="toast"></div>
+
+  <!-- 隐藏的文件输入 -->
+  <input type="file" id="fileInput" accept=".json" style="display:none;">
+
+  <!-- 脚本 -->
+  <script src="js/shapes.js"></script>
+  <script src="js/gear.js"></script>
+  <script src="js/layers.js"></script>
+  <script src="js/canvas.js"></script>
+  <script src="js/animation.js"></script>
+  <script src="js/export.js"></script>
+  <script src="js/presets.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

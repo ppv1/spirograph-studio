@@ -1,0 +1,50 @@
+:root {
+  /* 主色调 - 活泼明亮的彩虹色系 */
+  --color-primary: #6C5CE7;
+  --color-secondary: #00CEC9;
+  --color-accent: #FFEAA7;
+  --color-success: #00B894;
+  --color-danger: #FF6B6B;
+  --color-warning: #FDCB6E;
+
+  /* 背景色 - 柔和 */
+  --bg-main: #F8F9FA;
+  --bg-panel: #FFFFFF;
+  --bg-canvas: #FAFAFA;
+  --bg-toolbar: #2D3436;
+
+  /* 文字色 */
+  --text-primary: #2D3436;
+  --text-secondary: #636E72;
+  --text-light: #FFFFFF;
+
+  /* 边框 */
+  --border-color: #DFE6E9;
+  --border-radius: 12px;
+  --border-radius-sm: 8px;
+
+  /* 阴影 */
+  --shadow-sm: 0 2px 4px rgba(0,0,0,0.08);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.12);
+  --shadow-lg: 0 8px 24px rgba(0,0,0,0.16);
+
+  /* 尺寸 */
+  --toolbar-height: 56px;
+  --panel-width: 280px;
+  --control-height: 44px;
+  --canvas-size: 600px;
+
+  /* 预设色板 - 12种儿童喜欢的颜色 */
+  --palette-1: #FF6B6B;
+  --palette-2: #4ECDC4;
+  --palette-3: #FFE66D;
+  --palette-4: #95E1D3;
+  --palette-5: #C7CEEA;
+  --palette-6: #FFAAA5;
+  --palette-7: #FF8C94;
+  --palette-8: #6C5CE7;
+  --palette-9: #00CEC9;
+  --palette-10: #FD79A8;
+  --palette-11: #FDCB6E;
+  --palette-12: #636E72;
+}

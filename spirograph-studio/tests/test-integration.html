@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>万花尺画板 - 集成测试</title>
+  <style>
+    body { font-family: sans-serif; padding: 20px; background: #f8f9fa; }
+    h1 { color: #6C5CE7; }
+    .test-section {
+      background: white;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+    }
+    .test-section h2 { margin-bottom: 10px; color: #2D3436; }
+    .test-canvas {
+      border: 1px solid #DFE6E9;
+      border-radius: 8px;
+      display: block;
+      margin: 10px 0;
+    }
+    .status {
+      padding: 6px 12px;
+      border-radius: 6px;
+      display: inline-block;
+      font-size: 14px;
+      margin: 4px 0;
+    }
+    .status.pass { background: #d4edda; color: #155724; }
+    .status.fail { background: #f8d7da; color: #721c24; }
+    button {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 6px;
+      background: #6C5CE7;
+      color: white;
+      cursor: pointer;
+      margin: 4px;
+    }
+  </style>
+</head>
+<body>
+  <h1>万花尺画板 - 集成测试</h1>
+
+  <div class="test-section">
+    <h2>1. 形状渲染测试</h2>
+    <p>验证所有形状能正确绘制到 Canvas</p>
+    <canvas id="testCanvas1" class="test-canvas" width="300" height="300"></canvas>
+    <div id="status1"></div>
+  </div>
+
+  <div class="test-section">
+    <h2>2. 齿轮路径计算测试</h2>
+    <p>验证齿轮路径能正确计算并绘制</p>
+    <canvas id="testCanvas2" class="test-canvas" width="300" height="300"></canvas>
+    <div id="status2"></div>
+  </div>
+
+  <div class="test-section">
+    <h2>3. 多图层叠加测试</h2>
+    <p>验证多图层能正确叠加渲染</p>
+    <canvas id="testCanvas3" class="test-canvas" width="300" height="300"></canvas>
+    <div id="status3"></div>
+  </div>
+
+  <div class="test-section">
+    <h2>4. 动画进度测试</h2>
+    <p>验证不同进度的路径绘制</p>
+    <canvas id="testCanvas4" class="test-canvas" width="300" height="300"></canvas>
+    <div id="status4"></div>
+    <button onclick="testAnimationProgress(0)">0%</button>
+    <button onclick="testAnimationProgress(0.25)">25%</button>
+    <button onclick="testAnimationProgress(0.5)">50%</button>
+    <button onclick="testAnimationProgress(0.75)">75%</button>
+    <button onclick="testAnimationProgress(1)">100%</button>
+  </div>
+
+  <div class="test-section">
+    <h2>5. 所有形状齿轮路径测试</h2>
+    <p>验证每种形状都能产生有效路径</p>
+    <canvas id="testCanvas5" class="test-canvas" width="300" height="300"></canvas>
+    <div id="status5"></div>
+  </div>
+
+  <script src="../js/shapes.js"></script>
+  <script src="../js/gear.js"></script>
+  <script src="../js/layers.js"></script>
+  <script src="../js/canvas.js"></script>
+
+  <script>
+    function setStatus(id, passed, message) {
+      const el = document.getElementById(id);
+      el.className = 'status ' + (passed ? 'pass' : 'fail');
+      el.textContent = (passed ? '✓ 通过' : '✗ 失败') + ': ' + message;
+    }
+
+    // 测试 1: 形状渲染
+    function testShapeRendering() {
+      const canvas = document.getElementById('testCanvas1');
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = 'white';
+      ctx.fillRect(0, 0, 300, 300);
+
+      const shapes = [
+        { type: 'circle', params: { radius: 120 }, x: 75, y: 75 },
+        { type: 'polygon', params: { sides: 6, radius: 120, cornerRadius: 0 }, x: 225, y: 75 },
+        { type: 'ellipse', params: { a: 120, b: 80 }, x: 75, y: 225 },
+        { type: 'star', params: { points: 5, outerRadius: 120, innerRadius: 50 }, x: 225, y: 225 }
+      ];
+
+      let allOk = true;
+      for (const s of shapes) {
+        try {
+          const shape = ShapeFactory.create(s.type, s.params);
+          ctx.save();
+          ctx.translate(s.x, s.y);
+          ctx.strokeStyle = '#6C5CE7';
+          ctx.lineWidth = 2;
+          shape.drawPath(ctx);
+          ctx.restore();
+        } catch(e) {
+          allOk = false;
+          setStatus('status1', false, s.type + ' 渲染失败: ' + e.message);
+          return;
+        }
+      }
+      setStatus('status1', allOk, '所有形状渲染成功');
+    }
+
+    // 测试 2: 齿轮路径
+    function testGearPath() {
+      const canvas = document.getElementById('testCanvas2');
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = 'white';
+      ctx.fillRect(0, 0, 300, 300);
+
+      try {
+        const shape = ShapeFactory.create('circle', { radius: 120 });
+        const gear = new Gear({ radius: 35, penDistance: 25, penColor: '#FF6B6B' });
+        const path = gear.computePath(shape, 500);
+
+        if (!path || path.length !== 500) {
+          setStatus('status2', false, '路径点数不正确: ' + (path ? path.length : 0));
+          return;
+        }
+
+        ctx.save();
+        ctx.translate(150, 150);
+        ctx.strokeStyle = '#FF6B6B';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(path[0].x, path[0].y);
+        for (let i = 1; i < path.length; i++) {
+          ctx.lineTo(path[i].x, path[i].y);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        setStatus('status2', true, '路径计算成功，共 ' + path.length + ' 个点');
+      } catch(e) {
+        setStatus('status2', false, e.message);
+      }
+    }
+
+    // 测试 3: 多图层叠加
+    function testMultiLayer() {
+      const canvas = document.getElementById('testCanvas3');
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = 'white';
+      ctx.fillRect(0, 0, 300, 300);
+
+      try {
+        const layers = [
+          { shapeType: 'circle', shapeParams: { radius: 120 }, gearRadius: 40, penDistance: 30, penColor: '#FF6B6B', penWidth: 1.5, opacity: 0.7, visible: true, animationProgress: 1 },
+          { shapeType: 'circle', shapeParams: { radius: 120 }, gearRadius: 25, penDistance: 18, penColor: '#4ECDC4', penWidth: 1.5, opacity: 0.7, visible: true, animationProgress: 1 },
+          { shapeType: 'circle', shapeParams: { radius: 120 }, gearRadius: 60, penDistance: 40, penColor: '#FFE66D', penWidth: 1.5, opacity: 0.7, visible: true, animationProgress: 1 }
+        ];
+
+        // 计算路径
+        for (const layer of layers) {
+          const shape = ShapeFactory.create(layer.shapeType, layer.shapeParams);
+          const gear = new Gear({ radius: layer.gearRadius, penDistance: layer.penDistance });
+          layer.pathPoints = gear.computePath(shape, 500);
+        }
+
+        ctx.save();
+        ctx.translate(150, 150);
+        for (const layer of layers) {
+          ctx.strokeStyle = layer.penColor;
+          ctx.lineWidth = layer.penWidth;
+          ctx.globalAlpha = layer.opacity;
+          ctx.beginPath();
+          ctx.moveTo(layer.pathPoints[0].x, layer.pathPoints[0].y);
+          for (let i = 1; i < layer.pathPoints.length; i++) {
+            ctx.lineTo(layer.pathPoints[i].x, layer.pathPoints[i].y);
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        setStatus('status3', true, '3 个图层叠加渲染成功');
+      } catch(e) {
+        setStatus('status3', false, e.message);
+      }
+    }
+
+    // 测试 4: 动画进度
+    function testAnimationProgress(progress) {
+      const canvas = document.getElementById('testCanvas4');
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = 'white';
+      ctx.fillRect(0, 0, 300, 300);
+
+      try {
+        const shape = ShapeFactory.create('circle', { radius: 120 });
+        const gear = new Gear({ radius: 35, penDistance: 25, penColor: '#6C5CE7' });
+        const path = gear.computePath(shape, 500);
+
+        const endIndex = Math.floor(progress * (path.length - 1));
+
+        ctx.save();
+        ctx.translate(150, 150);
+        ctx.strokeStyle = '#6C5CE7';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(path[0].x, path[0].y);
+        for (let i = 1; i <= endIndex; i++) {
+          ctx.lineTo(path[i].x, path[i].y);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        setStatus('status4', true, '进度 ' + Math.round(progress * 100) + '% 绘制了 ' + endIndex + ' 个点');
+      } catch(e) {
+        setStatus('status4', false, e.message);
+      }
+    }
+
+    // 测试 5: 所有形状齿轮路径
+    function testAllShapeGears() {
+      const canvas = document.getElementById('testCanvas5');
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = 'white';
+      ctx.fillRect(0, 0, 300, 300);
+
+      const testCases = [
+        { type: 'circle', params: { radius: 120 }, color: '#FF6B6B', x: 75, y: 75 },
+        { type: 'polygon', params: { sides: 6, radius: 120, cornerRadius: 0 }, color: '#4ECDC4', x: 225, y: 75 },
+        { type: 'ellipse', params: { a: 120, b: 80 }, color: '#FFE66D', x: 75, y: 225 },
+        { type: 'star', params: { points: 5, outerRadius: 120, innerRadius: 50 }, color: '#FD79A8', x: 225, y: 225 }
+      ];
+
+      let allOk = true;
+      let messages = [];
+
+      for (const tc of testCases) {
+        try {
+          const shape = ShapeFactory.create(tc.type, tc.params);
+          const gear = new Gear({ radius: 30, penDistance: 20, penColor: tc.color });
+          const path = gear.computePath(shape, 300);
+
+          if (!path || path.length === 0) {
+            allOk = false;
+            messages.push(tc.type + ' 路径为空');
+            continue;
+          }
+
+          // 检查路径是否在合理范围内
+          let inBounds = true;
+          for (const p of path) {
+            if (Math.abs(p.x) > 300 || Math.abs(p.y) > 300) {
+              inBounds = false;
+              break;
+            }
+          }
+
+          ctx.save();
+          ctx.translate(tc.x, tc.y);
+          ctx.strokeStyle = tc.color;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(path[0].x, path[0].y);
+          for (let i = 1; i < path.length; i++) {
+            ctx.lineTo(path[i].x, path[i].y);
+          }
+          ctx.stroke();
+          ctx.restore();
+
+          messages.push(tc.type + '(' + path.length + '点' + (inBounds ? ', 范围正常' : ', 超出范围') + ')');
+        } catch(e) {
+          allOk = false;
+          messages.push(tc.type + ' 失败: ' + e.message);
+        }
+      }
+
+      setStatus('status5', allOk, messages.join(', '));
+    }
+
+    // 运行所有测试
+    testShapeRendering();
+    testGearPath();
+    testMultiLayer();
+    testAnimationProgress(0.5);
+    testAllShapeGears();
+  </script>
+</body>
+</html>
