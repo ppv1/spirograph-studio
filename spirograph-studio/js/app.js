@@ -79,7 +79,8 @@
       const activeLayer = this.layerManager.getActiveLayer();
       this.renderer.render(layers, {
         showShapes: true,
-        activeLayerId: activeLayer ? activeLayer.id : null
+        activeLayerId: activeLayer ? activeLayer.id : null,
+        animationState: this.animationEngine.getState()
       });
     }
 
